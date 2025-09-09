@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dummy JSON Data Generator with Charts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <div id="main-grid" class="grid grid-cols-1 gap-8">
+
+            <!-- Left Column: Generator & JSON Output -->
+            <div class="w-full">
+                <div id="generator-card" class="bg-gray-800 border border-gray-700 rounded-xl p-6 md:p-8 custom-shadow max-w-2xl mx-auto">
+                    <div class="text-center mb-8">
+                        <h1 class="text-3xl md:text-4xl font-bold text-white">  Dynamic Chat - Company Data Generator</h1>
+                        <p class="text-gray-400 mt-2"><span>&#9888;</span>
+Input Any Random Company Name & Year Then Click on <br>  (Generate Data & Chart) then you can visualize it instantly. <span>&#9888;</span>
+</p>
+                    </div>
+
+                    <!-- Input Form -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label for="companyName" class="block text-sm font-medium text-gray-400 mb-2">Company Name</label>
+                            <input type="text" id="companyName" class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-2.5 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200" placeholder="e.g., FutureTech Inc.">
+                        </div>
+                        <div>
+                            <label for="years" class="block text-sm font-medium text-gray-400 mb-2">Number of Years</label>
+                            <input type="number" id="years" value="3" class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-2.5 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200" min="1" max="50">
+                        </div>
+                    </div>
+                    <button id="generateBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-blue-500">
+                        Generate Data & Chart
+                    </button>
+
+                    <!-- JSON Output Area -->
+                    <div id="output-container" class="mt-8 hidden">
+                        <div class="flex justify-between items-center mb-2">
+                            <h2 class="text-lg font-semibold text-white">Generated JSON Data</h2>
+                            <button id="copyBtn" class="bg-gray-700 hover:bg-gray-600 text-gray-300 font-medium py-1.5 px-3 rounded-md text-sm transition-all duration-200">
+                                Copy
+                            </button>
+                        </div>
+                        <div class="bg-gray-900 border border-gray-700 rounded-lg p-4 max-h-96 overflow-auto">
+                            <pre><code id="jsonData" class="text-sm text-green-300"></code></pre>
+                        </div>
+                         <p id="error-message" class="text-red-400 text-center mt-4 text-sm"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Chart Sidebar -->
+            <div id="chart-sidebar" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-6 md:p-8 custom-shadow hidden">
+                <div class="flex justify-between items-start mb-4">
+                     <div>
+                        <h2 class="text-2xl font-bold text-white">Data Visualization</h2>
+                        <h3 id="chart-company-name" class="text-lg text-gray-400 mt-1"></h3>
+                     </div>
+                     <div class="bg-gray-900 p-1 rounded-lg flex text-sm">
+                        <button class="chart-view-btn" data-view="monthly">Monthly</button>
+                        <button class="chart-view-btn" data-view="annually">Annual</button>
+                     </div>
+                </div>
+                
+                <!-- Filters -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div id="year-select-container">
+                        <label for="year-select" class="block text-sm font-medium text-gray-400 mb-2">Year</label>
+                        <select id="year-select" class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                    </div>
+                    <div id="month-select-container">
+                        <label for="month-select" class="block text-sm font-medium text-gray-400 mb-2">Month</label>
+                        <select id="month-select" class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Metric for Chart</label>
+                    <div id="metric-buttons" class="flex flex-wrap gap-2">
+                        <!-- Buttons are dynamically generated here -->
+                    </div>
+                </div>
+
+
+                <!-- Monthly Metrics Display -->
+                <div class="mb-8 space-y-4">
+                    <h3 class="text-lg font-semibold text-white mb-2" id="metrics-title">Metrics for January</h3>
+                    
+                    <!-- Valuation Display -->
+                    <div class="bg-gray-900/50 p-3 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium text-gray-300">Valuation</span>
+                            <span class="text-lg font-semibold text-green-400" id="valuation-value">$0</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk Score -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm font-medium text-gray-300">Risk Score</span>
+                            <span class="text-sm font-medium text-gray-300" id="risk-score-value">0</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2.5">
+                            <div id="risk-score-bar" class="h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <!-- Liquidity Score -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm font-medium text-gray-300">Liquidity Score</span>
+                            <span class="text-sm font-medium text-gray-300" id="liquidity-score-value">0</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2.5">
+                            <div id="liquidity-score-bar" class="h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <!-- Growth Score -->
+                     <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm font-medium text-gray-300">Growth Score</span>
+                            <span class="text-sm font-medium text-gray-300" id="growth-score-value">0</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2.5">
+                            <div id="growth-score-bar" class="h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div>
+                     <canvas id="scoreChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center mt-6">
+            <p class="text-gray-500 text-sm">© 2025 SH-NILOY All Rights Reserved
+</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const companyNameInput = document.getElementById('companyName');
+        const yearsInput = document.getElementById('years');
+        const generateBtn = document.getElementById('generateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const jsonDataOutput = document.getElementById('jsonData');
+        const outputContainer = document.getElementById('output-container');
+        const errorMessage = document.getElementById('error-message');
+        const chartSidebar = document.getElementById('chart-sidebar');
+        const chartCompanyName = document.getElementById('chart-company-name');
+        const yearSelect = document.getElementById('year-select');
+        const monthSelect = document.getElementById('month-select');
+        const yearSelectContainer = document.getElementById('year-select-container');
+        const monthSelectContainer = document.getElementById('month-select-container');
+        const metricButtonsContainer = document.getElementById('metric-buttons');
+        const metricsTitle = document.getElementById('metrics-title');
+        const chartViewContainer = document.querySelector('.flex.text-sm');
+
+        // Global state
+        let generatedData = null;
+        let scoreChart = null;
+        let selectedMetric = 'revenue'; // Default metric
+        let chartView = 'monthly'; // Default view
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const metrics = {
+            revenue: "Revenue",
+            valuation: "Valuation",
+            riskScore: "Risk Score",
+            liquidityScore: "Liquidity Score",
+            growthScore: "Growth Score"
+        };
+        
+        // Utility Functions
+        const getRandomNumber = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        const generateFinancialValue = (min, max, suffix) => {
+            let multiplier = 1;
+            if (suffix === 'M') multiplier = 1_000_000;
+            if (suffix === 'B') multiplier = 1_000_000_000;
+            if (suffix === 'T') multiplier = 1_000_000_000_000;
+            return getRandomNumber(min, max) * multiplier;
+        };
+        const formatLargeNumber = (value) => {
+            if (value >= 1_000_000_000_000) return (value / 1_000_000_000_000).toFixed(2) + 'T';
+            if (value >= 1_000_000_000) return (value / 1_000_000_000).toFixed(2) + 'B';
+            if (value >= 1_000_000) return (value / 1_000_000).toFixed(2) + 'M';
+            if (value >= 1_000) return (value / 1_000).toFixed(2) + 'K';
+            return value.toString();
+        };
+
+
+        // Main Generate Button Event
+        generateBtn.addEventListener('click', () => {
+            const companyName = companyNameInput.value.trim();
+            const years = parseInt(yearsInput.value);
+
+            errorMessage.textContent = '';
+            if (!companyName) {
+                errorMessage.textContent = 'Company name is required.';
+                outputContainer.classList.add('hidden');
+                return;
+            }
+            if (isNaN(years) || years < 1) {
+                errorMessage.textContent = 'Please enter a valid number of years.';
+                outputContainer.classList.add('hidden');
+                return;
+            }
+            
+            outputContainer.classList.remove('hidden');
+
+            const data = {
+                companyName: companyName,
+                generatedAt: new Date().toISOString(),
+                yearlyData: []
+            };
+
+            const currentYear = new Date().getFullYear();
+            for (let i = 0; i < years; i++) {
+                const year = currentYear - i;
+                const annualRevenue = generateFinancialValue(100, 5000, 'M');
+                const annualValuation = annualRevenue * getRandomNumber(3, 10);
+                const monthlyData = [];
+
+                for (const month of months) {
+                    const averageMonthly = annualRevenue / 12;
+                    const revenueVariation = averageMonthly * (getRandomNumber(-20, 20) / 100);
+                    const monthlyRevenue = Math.round(averageMonthly + revenueVariation);
+                    const valuationVariation = annualValuation * (getRandomNumber(-5, 5) / 100);
+                    const monthlyValuation = Math.round(annualValuation + valuationVariation);
+                    monthlyData.push({
+                        month: month,
+                        revenue: monthlyRevenue,
+                        valuation: monthlyValuation,
+                        riskScore: getRandomNumber(5, 75),
+                        liquidityScore: getRandomNumber(20, 95),
+                        growthScore: getRandomNumber(10, 90)
+                    });
+                }
+                data.yearlyData.push({ year: year, monthlyData: monthlyData });
+            }
+
+            generatedData = data;
+            jsonDataOutput.textContent = JSON.stringify(data, null, 2);
+            initializeChartView();
+        });
+        
+        function initializeChartView() {
+            // Adjust layout for side-by-side view
+            const mainGrid = document.getElementById('main-grid');
+            const generatorCard = document.getElementById('generator-card');
+            mainGrid.classList.add('lg:grid-cols-2');
+            generatorCard.classList.remove('max-w-2xl', 'mx-auto');
+            
+            chartSidebar.classList.remove('hidden');
+            chartCompanyName.textContent = generatedData.companyName;
+
+            // Populate filters
+            yearSelect.innerHTML = generatedData.yearlyData.map(d => `<option value="${d.year}">${d.year}</option>`).join('');
+            monthSelect.innerHTML = months.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+            
+            // Generate metric buttons
+            metricButtonsContainer.innerHTML = Object.entries(metrics)
+                .map(([key, value]) =>
+                    `<button data-metric="${key}" class="metric-btn flex-grow text-sm font-medium py-2 px-3 rounded-md transition-colors duration-200">${value}</button>`
+                ).join('');
+
+
+            // Add event listeners
+            [yearSelect, monthSelect].forEach(select => {
+                select.removeEventListener('change', updateDisplays);
+                select.addEventListener('change', updateDisplays);
+            });
+            
+            metricButtonsContainer.removeEventListener('click', handleMetricButtonClick);
+            metricButtonsContainer.addEventListener('click', handleMetricButtonClick);
+
+            chartViewContainer.removeEventListener('click', handleChartViewClick);
+            chartViewContainer.addEventListener('click', handleChartViewClick);
+            
+            updateDisplays();
+        }
+
+        function handleMetricButtonClick(e) {
+            const button = e.target.closest('.metric-btn');
+            if (!button) return;
+
+            selectedMetric = button.dataset.metric;
+            updateDisplays();
+        }
+        
+        function handleChartViewClick(e){
+             const button = e.target.closest('.chart-view-btn');
+            if (!button) return;
+
+            chartView = button.dataset.view;
+            updateDisplays();
+        }
+
+        function updateDisplays() {
+            if (!generatedData) return;
+
+            // 1. Update active button styles
+            updateActiveButtonStyles();
+
+            const selectedYear = parseInt(yearSelect.value);
+            const selectedMonthIndex = parseInt(monthSelect.value);
+            
+            const yearData = generatedData.yearlyData.find(d => d.year === selectedYear);
+            if (!yearData) return;
+            
+            const monthData = yearData.monthlyData[selectedMonthIndex];
+            
+            // 2. Update Sidebar Metrics
+            updateSidebarMetrics(monthData);
+
+            // 3. Update Chart
+            updateChart();
+        }
+
+        function updateActiveButtonStyles() {
+            // Update metric buttons
+            metricButtonsContainer.querySelectorAll('.metric-btn').forEach(btn => {
+                if (btn.dataset.metric === selectedMetric) {
+                    btn.classList.add('bg-blue-600', 'text-white');
+                    btn.classList.remove('bg-gray-700', 'text-gray-300', 'hover:bg-gray-600');
+                } else {
+                    btn.classList.add('bg-gray-700', 'text-gray-300', 'hover:bg-gray-600');
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                }
+            });
+
+             // Update chart view buttons
+            chartViewContainer.querySelectorAll('.chart-view-btn').forEach(btn => {
+                if (btn.dataset.view === chartView) {
+                    btn.classList.add('bg-blue-600', 'text-white');
+                    btn.classList.remove('text-gray-400');
+                } else {
+                    btn.classList.add('text-gray-400');
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                }
+                 btn.classList.add('px-3', 'py-1', 'rounded');
+            });
+
+             // Show/hide month/year selectors
+            if (chartView === 'annually') {
+                yearSelectContainer.classList.add('hidden');
+                monthSelectContainer.classList.add('hidden');
+                document.querySelector('[for="month-select"]').parentElement.classList.add('hidden');
+                metricsTitle.classList.add('hidden');
+            } else {
+                 yearSelectContainer.classList.remove('hidden');
+                monthSelectContainer.classList.remove('hidden');
+                 document.querySelector('[for="month-select"]').parentElement.classList.remove('hidden');
+                 metricsTitle.classList.remove('hidden');
+            }
+        }
+
+        function updateSidebarMetrics(monthData) {
+            const { riskScore, liquidityScore, growthScore, month, valuation } = monthData;
+            
+            metricsTitle.textContent = `Metrics for ${month}`;
+            document.getElementById('valuation-value').textContent = `$${formatLargeNumber(valuation)}`;
+
+            // Update Risk Score (Lower is better)
+            const riskScoreBar = document.getElementById('risk-score-bar');
+            document.getElementById('risk-score-value').textContent = riskScore;
+            riskScoreBar.style.width = `${riskScore}%`;
+            riskScoreBar.classList.remove('bg-red-500', 'bg-yellow-400', 'bg-green-500');
+            if (riskScore > 60) {
+                riskScoreBar.classList.add('bg-red-500'); // Bad
+            } else if (riskScore > 30) {
+                riskScoreBar.classList.add('bg-yellow-400'); // Average
+            } else {
+                riskScoreBar.classList.add('bg-green-500'); // Good
+            }
+
+            // Update Liquidity Score (Higher is better)
+            const liquidityScoreBar = document.getElementById('liquidity-score-bar');
+            document.getElementById('liquidity-score-value').textContent = liquidityScore;
+            liquidityScoreBar.style.width = `${liquidityScore}%`;
+            liquidityScoreBar.classList.remove('bg-red-500', 'bg-yellow-400', 'bg-green-500', 'bg-blue-500');
+            if (liquidityScore > 70) {
+                liquidityScoreBar.classList.add('bg-green-500'); // Good
+            } else if (liquidityScore > 40) {
+                liquidityScoreBar.classList.add('bg-yellow-400'); // Average
+            } else {
+                liquidityScoreBar.classList.add('bg-red-500'); // Bad
+            }
+
+            // Update Growth Score (Higher is better)
+            const growthScoreBar = document.getElementById('growth-score-bar');
+            document.getElementById('growth-score-value').textContent = growthScore;
+            growthScoreBar.style.width = `${growthScore}%`;
+            growthScoreBar.classList.remove('bg-red-500', 'bg-yellow-400', 'bg-green-500');
+            if (growthScore > 70) {
+                growthScoreBar.classList.add('bg-green-500'); // Good
+            } else if (growthScore > 40) {
+                growthScoreBar.classList.add('bg-yellow-400'); // Average
+            } else {
+                growthScoreBar.classList.add('bg-red-500'); // Bad
+            }
+        }
+
+        function updateChart() {
+            let labels, data, chartLabel;
+            
+            if(chartView === 'monthly') {
+                const selectedYear = parseInt(yearSelect.value);
+                const yearData = generatedData.yearlyData.find(d => d.year === selectedYear);
+                if(!yearData) return;
+                
+                labels = months;
+                data = yearData.monthlyData.map(d => d[selectedMetric]);
+                chartLabel = `${metrics[selectedMetric]} for ${selectedYear}`;
+            } else { // Annually
+                labels = generatedData.yearlyData.map(d => d.year).reverse();
+                data = generatedData.yearlyData.map(yearD => {
+                    const monthlyValues = yearD.monthlyData.map(m => m[selectedMetric]);
+                    if (selectedMetric === 'revenue') {
+                        // Sum for total annual revenue
+                        return monthlyValues.reduce((acc, val) => acc + val, 0);
+                    } else {
+                        // Average for valuation and scores
+                        const sum = monthlyValues.reduce((acc, val) => acc + val, 0);
+                        return Math.round(sum / monthlyValues.length);
+                    }
+                }).reverse();
+                chartLabel = `Annual ${metrics[selectedMetric]}`;
+            }
+
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+
+            // Determine chart colors and y-axis options based on metric
+            let chartColor, yAxisOptions;
+            
+            if (selectedMetric === 'revenue' || selectedMetric === 'valuation') {
+                chartColor = selectedMetric === 'revenue' ? '52, 211, 153' : '96, 165, 250'; // Green for revenue, Blue for valuation
+                yAxisOptions = {
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                    ticks: {
+                        color: '#d1d5db',
+                        callback: function(value) { return formatLargeNumber(value); }
+                    }
+                };
+            } else { // It's a score
+                chartColor = '239, 68, 68'; // Red for scores
+                yAxisOptions = {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                    ticks: { color: '#d1d5db' }
+                };
+            }
+            
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, `rgba(${chartColor}, 0.5)`);
+            gradient.addColorStop(1, `rgba(${chartColor}, 0)`);
+
+            const chartConfig = {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: chartLabel,
+                        data: data,
+                        backgroundColor: gradient,
+                        borderColor: `rgba(${chartColor}, 1)`,
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: `rgba(${chartColor}, 1)`,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#d1d5db' } } },
+                    scales: { y: yAxisOptions, x: { grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#d1d5db' } } }
+                }
+            };
+            
+            if (scoreChart) {
+                scoreChart.data.labels = labels;
+                scoreChart.data.datasets[0].data = data;
+                scoreChart.data.datasets[0].label = chartLabel;
+                scoreChart.data.datasets[0].backgroundColor = gradient;
+                scoreChart.data.datasets[0].borderColor = `rgba(${chartColor}, 1)`;
+                scoreChart.data.datasets[0].pointBackgroundColor = `rgba(${chartColor}, 1)`;
+                scoreChart.options.scales.y = yAxisOptions;
+                scoreChart.update();
+            } else {
+                scoreChart = new Chart(ctx, chartConfig);
+            }
+        }
+
+        // Copy Button Functionality
+        copyBtn.addEventListener('click', () => {
+            const textToCopy = jsonDataOutput.textContent;
+            const textArea = document.createElement('textarea');
+            textArea.value = textToCopy;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                copyBtn.textContent = 'Failed!';
+                 setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+            }
+            document.body.removeChild(textArea);
+        });
+    </script>
+</body>
+</html>
+
